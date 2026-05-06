@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
@@ -17,10 +17,14 @@ import {
   User,
 } from 'lucide-react';
 import './TourPage.css';
+import TravelLogo from '../components/TravelLogo';
+import { mockToursForComponent } from '../mockData';
+import { getTours } from '../services/tourService';
+import type { TourResponse } from '../type';
 
 type Tour = {
-  id: number;
-  title: string;
+  tourId: number;
+  tourName: string;
   location: string;
   duration: string;
   price: number;
@@ -36,99 +40,16 @@ type Booking = {
   startDate: string;
 };
 
-const mockTours: Tour[] = [
-  {
-    id: 1,
-    title: 'Bali Paradise Escape',
-    location: 'Bali, Indonesia',
-    duration: '7 Days',
-    price: 1200,
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Experience the magic of Bali with our guided tour. Explore ancient temples, lush rice terraces, and pristine beaches. Includes luxury accommodation and daily breakfast.',
-  },
-  {
-    id: 2,
-    title: 'Swiss Alps Adventure',
-    location: 'Zermatt, Switzerland',
-    duration: '5 Days',
-    price: 1500,
-    rating: 4.8,
-    image: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Ski, hike, and explore the breathtaking Swiss Alps. A perfect getaway for nature lovers and thrill-seekers.',
-  },
-  {
-    id: 3,
-    title: 'Santorini Dreams',
-    location: 'Santorini, Greece',
-    duration: '6 Days',
-    price: 1350,
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Discover the iconic blue and white architecture of Santorini. Watch world-famous sunsets and enjoy Mediterranean cuisine.',
-  },
-  {
-    id: 4,
-    title: 'Tokyo Neon Lights',
-    location: 'Tokyo, Japan',
-    duration: '8 Days',
-    price: 1800,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Immerse yourself in the bustling streets of Tokyo. From historic shrines to high-tech districts, experience the best of Japan.',
-  },
-  {
-    id: 5,
-    title: 'Tokyo Neon Lights',
-    location: 'Tokyo, Japan',
-    duration: '8 Days',
-    price: 1800,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Immerse yourself in the bustling streets of Tokyo. From historic shrines to high-tech districts, experience the best of Japan.',
-  },
-  {
-    id: 6,
-    title: 'Tokyo Neon Lights',
-    location: 'Tokyo, Japan',
-    duration: '8 Days',
-    price: 1800,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Immerse yourself in the bustling streets of Tokyo. From historic shrines to high-tech districts, experience the best of Japan.',
-  },
-  {
-    id: 7,
-    title: 'Tokyo Neon Lights',
-    location: 'Tokyo, Japan',
-    duration: '8 Days',
-    price: 1800,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Immerse yourself in the bustling streets of Tokyo. From historic shrines to high-tech districts, experience the best of Japan.',
-  },
-  {
-    id: 8,
-    title: 'Tokyo Neon Lights',
-    location: 'Tokyo, Japan',
-    duration: '8 Days',
-    price: 1800,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Immerse yourself in the bustling streets of Tokyo. From historic shrines to high-tech districts, experience the best of Japan.',
-  },
-  {
-    id: 9,
-    title: 'Tokyo Neon Lights',
-    location: 'Tokyo, Japan',
-    duration: '8 Days',
-    price: 1800,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    description: 'Immerse yourself in the bustling streets of Tokyo. From historic shrines to high-tech districts, experience the best of Japan.',
-  },
+const tourFallbacks = new Map(mockToursForComponent.map((tour) => [tour.tourId, tour]));
 
-];
+const mapApiTourToUiTour = (tour: TourResponse): Tour => {
+  const fallback = tourFallbacks.get(tour.tourId) ?? mockToursForComponent[0];
+
+  return {
+    ...fallback,
+    ...tour,
+  };
+};
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', {
@@ -138,13 +59,52 @@ const formatPrice = (price: number) =>
   }).format(price);
 
 export default function TourPage() {
-  const [tours] = useState(mockTours);
+  const [tours, setTours] = useState<Tour[]>(mockToursForComponent);
   const [activeTab, setActiveTab] = useState<'home' | 'bookings'>('home');
   const [myBookings, setMyBookings] = useState<Booking[]>([]);
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
   const [bookingTour, setBookingTour] = useState<Tour | null>(null);
   const [userName] = useState(() => localStorage.getItem('dora_user') || 'Guest User');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [isLoadingTours, setIsLoadingTours] = useState(true);
+  const [tourError, setTourError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isActive = true;
+
+    const loadTours = async () => {
+      setIsLoadingTours(true);
+      setTourError(null);
+
+      try {
+        const apiTours = await getTours();
+        if (!isActive) {
+          return;
+        }
+
+        const mappedTours = apiTours.map(mapApiTourToUiTour);
+        setTours(mappedTours.length > 0 ? mappedTours : mockToursForComponent);
+      } catch (error) {
+        if (!isActive) {
+          return;
+        }
+
+        setTourError('Failed to load backend tours, showing mock data for FE testing.');
+        setTours(mockToursForComponent);
+        console.error('Failed to load tours from backend:', error);
+      } finally {
+        if (isActive) {
+          setIsLoadingTours(false);
+        }
+      }
+    };
+
+    void loadTours();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   const handleBook = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -162,7 +122,7 @@ export default function TourPage() {
     };
 
     setMyBookings((current) => [...current, newBooking]);
-    alert(`Successfully requested booking for ${bookingTour.title}.`);
+    alert(`Successfully requested booking for ${bookingTour.tourName}.`);
     setBookingTour(null);
     setActiveTab('bookings');
   };
@@ -180,7 +140,7 @@ export default function TourPage() {
 
       <nav className="navbar glass-nav">
         <div className="logo">
-          <h2>DoraTravel</h2>
+          <TravelLogo size="md" />
         </div>
 
         <div className="nav-links">
@@ -248,6 +208,9 @@ export default function TourPage() {
               </div>
               <h2>Find your next blue-water escape</h2>
               <p>Elegant tours, richer details, and a smoother booking flow designed for a more premium feel.</p>
+              {isLoadingTours && <p className="tour-api-status">Loading tours from backend...</p>}
+              {!isLoadingTours && tourError && <p className="tour-api-status tour-api-status--error">{tourError}</p>}
+
               <div className="search-bar">
                 <div className="search-input">
                   <Search className="icon" size={20} />
@@ -260,7 +223,7 @@ export default function TourPage() {
             <div className="tours-grid">
               {tours.map((tour, index) => (
                 <motion.div
-                  key={tour.id}
+                  key={tour.tourId}
                   className="tour-card"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -268,7 +231,7 @@ export default function TourPage() {
                   onClick={() => setSelectedTour(tour)}
                 >
                   <div className="tour-image">
-                    <img src={tour.image} alt={tour.title} />
+                    <img src={tour.image} alt={tour.tourName} />
                     <div className="tour-price">
                       {formatPrice(tour.price)} <span>/ person</span>
                     </div>
@@ -276,7 +239,7 @@ export default function TourPage() {
 
                   <div className="tour-details">
                     <div className="tour-header">
-                      <h3>{tour.title}</h3>
+                      <h3>{tour.tourName}</h3>
                       <div className="tour-rating">
                         <Star size={16} className="star-icon" />
                         <span>{tour.rating}</span>
@@ -302,7 +265,7 @@ export default function TourPage() {
                           setSelectedTour(tour);
                         }}
                       >
-                        Xem chi tiết
+                        Xem chi tiÃƒÆ’Ã‚Â¡Ãƒâ€šÃ‚ÂºÃƒâ€šÃ‚Â¿t
                       </button>
                       <button
                         className="book-btn"
@@ -366,7 +329,7 @@ export default function TourPage() {
                         <span className="booking-route">Booked trip</span>
                         <span className="booking-status">Pending confirmation</span>
                       </div>
-                      <h3>{booking.tour.title}</h3>
+                      <h3>{booking.tour.tourName}</h3>
                       <p>
                         <MapPin size={14} /> {booking.tour.location}
                       </p>
@@ -424,7 +387,7 @@ export default function TourPage() {
                   <span className="detail-kicker">
                     <Sparkles size={14} /> Premium tour
                   </span>
-                  <h2>{selectedTour.title}</h2>
+                  <h2>{selectedTour.tourName}</h2>
                   <p>{selectedTour.description}</p>
                   <div className="detail-hero-stats">
                     <span>
@@ -553,9 +516,9 @@ export default function TourPage() {
               <div className="booking-tour-info">
                 <img src={bookingTour.image} alt="" />
                 <div>
-                  <h3>{bookingTour.title}</h3>
+                  <h3>{bookingTour.tourName}</h3>
                   <p>
-                    {bookingTour.location} • {bookingTour.duration}
+                    {bookingTour.location} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ {bookingTour.duration}
                   </p>
                 </div>
               </div>
@@ -585,3 +548,4 @@ export default function TourPage() {
     </div>
   );
 }
+

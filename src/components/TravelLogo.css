@@ -1,0 +1,51 @@
+.travel-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.travel-logo__mark {
+  flex: 0 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px rgba(59, 130, 246, 0.28);
+}
+
+.travel-logo__mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.travel-logo__text {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #0f172a;
+}
+
+.travel-logo--sm .travel-logo__mark {
+  width: 36px;
+  height: 36px;
+}
+
+.travel-logo--sm .travel-logo__text {
+  font-size: 1rem;
+}
+
+.travel-logo--md .travel-logo__mark {
+  width: 48px;
+  height: 48px;
+}
+
+.travel-logo--md .travel-logo__text {
+  font-size: 1.2rem;
+}
+
+.travel-logo--lg .travel-logo__mark {
+  width: 64px;
+  height: 64px;
+}
+
+.travel-logo--lg .travel-logo__text {
+  font-size: 1.65rem;
+}

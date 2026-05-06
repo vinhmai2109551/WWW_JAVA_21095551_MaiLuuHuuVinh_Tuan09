@@ -95,6 +95,16 @@
   color: white;
 }
 
+.auth-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.auth-brand .travel-logo__text {
+  color: white;
+}
+
 .auth-header {
   text-align: center;
   margin-bottom: 30px;

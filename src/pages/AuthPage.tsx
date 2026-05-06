@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, User, ArrowRight } from 'lucide-react';
 import './AuthPage.css';
+import TravelLogo from '../components/TravelLogo';
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -40,6 +41,10 @@ export default function AuthPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
+          <div className="auth-brand">
+            <TravelLogo size="lg" />
+          </div>
+
           <div className="auth-header">
             <h2>{isLogin ? 'Welcome to DoraTravel' : 'Join DoraTravel'}</h2>
             <p>Explore the world with our premium tours</p>
