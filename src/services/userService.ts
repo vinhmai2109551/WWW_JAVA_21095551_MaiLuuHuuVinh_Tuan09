@@ -5,8 +5,7 @@ import type { UserResponse ,UserRegistrationRequest } from '../type';
 // Configure an axios instance for the User Service. You can override the base URL
 // via REACT_APP_USER_SERVICE_URL environment variable when running locally.
 // Vite exposes env variables via import.meta.env and variables must be prefixed with VITE_
-const _env = (import.meta as unknown) as { env: { VITE_USER_SERVICE_URL?: string } };
-const USER_SERVICE_BASE = _env.env.VITE_USER_SERVICE_URL || 'http://172.16.64.85:8081';
+const USER_SERVICE_BASE = import.meta.env.VITE_USER_SERVICE_URL || 'http://172.16.64.85:8081';
 const api: AxiosInstance = axios.create({
   baseURL: USER_SERVICE_BASE,
   headers: {

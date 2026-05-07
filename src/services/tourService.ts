@@ -3,8 +3,7 @@ import type { AxiosInstance } from 'axios';
 import type { TourResponse, TourCreateRequest } from '../type';
 
 // Vite env prefix VITE_ recommended; default to provided LAN IP
-const _env = (import.meta as unknown) as { env: { VITE_TOUR_SERVICE_URL?: string } };
-const TOUR_SERVICE_BASE = _env.env.VITE_TOUR_SERVICE_URL || 'http://172.16.35.50:8082';
+const TOUR_SERVICE_BASE = import.meta.env.VITE_TOUR_SERVICE_URL || 'http://172.16.35.50:8082';
 
 const api: AxiosInstance = axios.create({
   baseURL: TOUR_SERVICE_BASE,

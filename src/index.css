@@ -1,3 +1,14 @@
+:root {
+  --primary: #38bdf8;
+  --secondary: #6366f1;
+  --bg-dark: #0f172a;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --bg-light: #f8fafc;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap');
+
 /* Reset & Variables */
 :root {
   --primary: #38bdf8;

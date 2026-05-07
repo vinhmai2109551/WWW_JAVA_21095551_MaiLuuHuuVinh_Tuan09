@@ -3,8 +3,7 @@ import type { AxiosInstance } from 'axios';
 import type { PaymentRequest, PaymentResponse } from '../type';
 
 // Vite env prefix VITE_ recommended; default to provided LAN IP
-const _env = (import.meta as unknown) as { env: { VITE_PAYMENT_SERVICE_URL?: string } };
-const PAYMENT_SERVICE_BASE = _env.env.VITE_PAYMENT_SERVICE_URL || 'http://172.16.35.160:8084';
+const PAYMENT_SERVICE_BASE = import.meta.env.VITE_PAYMENT_SERVICE_URL || 'http://172.16.35.160:8084';
 
 const api: AxiosInstance = axios.create({
   baseURL: PAYMENT_SERVICE_BASE,

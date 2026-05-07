@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, useRef, type FormEvent, type CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   Calendar,
@@ -66,15 +67,17 @@ export default function TourPage() {
   const [bookingTour, setBookingTour] = useState<Tour | null>(null);
   const [userName] = useState(() => localStorage.getItem('dora_user') || 'Guest User');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const [isLoadingTours, setIsLoadingTours] = useState(true);
-  const [tourError, setTourError] = useState<string | null>(null);
+  const profileRef = useRef<HTMLDivElement | null>(null);
+  const [dropdownStyle, setDropdownStyle] = useState<CSSProperties | null>(null);
+  // const [isLoadingTours, setIsLoadingTours] = useState(true);
+  // const [tourError, setTourError] = useState<string | null>(null);
 
   useEffect(() => {
     let isActive = true;
 
     const loadTours = async () => {
       setIsLoadingTours(true);
-      setTourError(null);
+      // setTourError(null);
 
       try {
         const apiTours = await getTours();
@@ -88,8 +91,7 @@ export default function TourPage() {
         if (!isActive) {
           return;
         }
-
-        setTourError('Failed to load backend tours, showing mock data for FE testing.');
+        // backend error suppressed for FE testing; using mock data silently
         setTours(mockToursForComponent);
         console.error('Failed to load tours from backend:', error);
       } finally {
@@ -105,6 +107,29 @@ export default function TourPage() {
       isActive = false;
     };
   }, []);
+
+  // compute dropdown position when menu opens or window resizes/scrolls
+  useEffect(() => {
+    function updatePos() {
+      if (!profileRef.current) return setDropdownStyle(null);
+      const rect = profileRef.current.getBoundingClientRect();
+      const width = 220; // match CSS width
+      const left = Math.max(8, rect.left + rect.width / 2 - width / 2);
+      const top = rect.bottom + 12;
+      setDropdownStyle({ position: 'fixed', left: `${left}px`, top: `${top}px`, width: `${width}px`, zIndex: 9999 });
+    }
+
+    if (showProfileMenu) {
+      updatePos();
+      window.addEventListener('resize', updatePos);
+      window.addEventListener('scroll', updatePos, true);
+    }
+
+    return () => {
+      window.removeEventListener('resize', updatePos);
+      window.removeEventListener('scroll', updatePos, true);
+    };
+  }, [showProfileMenu]);
 
   const handleBook = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -165,19 +190,22 @@ export default function TourPage() {
             My Bookings
           </a>
 
-          <div className="user-profile-container" onClick={() => setShowProfileMenu(!showProfileMenu)}>
+          <div className="user-profile-container" ref={profileRef} onClick={() => setShowProfileMenu(!showProfileMenu)}>
             <div className="user-profile">
               <User size={20} />
             </div>
             <span className="user-name-display">{userName}</span>
+          </div>
 
-            <AnimatePresence>
-              {showProfileMenu && (
+          {createPortal(
+            showProfileMenu ? (
+              <AnimatePresence>
                 <motion.div
                   className="profile-dropdown"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
+                  style={dropdownStyle || undefined}
                 >
                   <div className="dropdown-item">
                     <User size={16} /> Profile
@@ -193,9 +221,10 @@ export default function TourPage() {
                     <LogOut size={16} /> Logout
                   </div>
                 </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+              </AnimatePresence>
+            ) : null,
+            document.body,
+          )}
         </div>
       </nav>
 
@@ -208,8 +237,7 @@ export default function TourPage() {
               </div>
               <h2>Find your next blue-water escape</h2>
               <p>Elegant tours, richer details, and a smoother booking flow designed for a more premium feel.</p>
-              {isLoadingTours && <p className="tour-api-status">Loading tours from backend...</p>}
-              {!isLoadingTours && tourError && <p className="tour-api-status tour-api-status--error">{tourError}</p>}
+              {/* {isLoadingTours && <p className="tour-api-status">Loading tours from backend...</p>} */}
 
               <div className="search-bar">
                 <div className="search-input">
@@ -257,7 +285,7 @@ export default function TourPage() {
 
                     <p className="tour-summary">{tour.description}</p>
 
-                    <div className="tour-actions-row">
+                      <div className="tour-actions-row">
                       <button
                         className="detail-btn"
                         onClick={(event) => {
@@ -265,7 +293,7 @@ export default function TourPage() {
                           setSelectedTour(tour);
                         }}
                       >
-                        Xem chi tiÃƒÆ’Ã‚Â¡Ãƒâ€šÃ‚ÂºÃƒâ€šÃ‚Â¿t
+                        Xem chi tiết
                       </button>
                       <button
                         className="book-btn"
@@ -518,7 +546,7 @@ export default function TourPage() {
                 <div>
                   <h3>{bookingTour.tourName}</h3>
                   <p>
-                    {bookingTour.location} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ {bookingTour.duration}
+                    {bookingTour.location} · {bookingTour.duration}
                   </p>
                 </div>
               </div>

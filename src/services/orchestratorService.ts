@@ -2,8 +2,7 @@ import axios from 'axios';
 import type { AxiosInstance } from 'axios';
 
 // Vite env prefix VITE_ recommended; default to provided LAN IP
-const _env = (import.meta as unknown) as { env: { VITE_ORCHESTRATOR_URL?: string } };
-const ORCHESTRATOR_BASE = _env.env.VITE_ORCHESTRATOR_URL || 'http://192.168.1.10:8080';
+const ORCHESTRATOR_BASE = import.meta.env.VITE_ORCHESTRATOR_URL || 'http://192.168.1.10:8080';
 
 const api: AxiosInstance = axios.create({
   baseURL: ORCHESTRATOR_BASE,
